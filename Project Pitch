@@ -1,176 +1,98 @@
-# Project Pitch — Dialogue Summarization Proof-of-Concept (Acme Communications)
+ Project Pitch — Dialogue Summarization Proof-of-Concept (Acme Communications)
 
-## Executive summary
-
+Executive summary
 Group chats on Acme suffer from information overload: users miss important updates and engagement drops. I propose a proof-of-concept (PoC) dialogue summarization pipeline that ingests messenger-style conversations and produces concise, accurate human-readable summaries. The PoC will demonstrate technical feasibility (model, training, evaluation, inference) and business value (reduced cognitive load, improved catch-up experience, demo for Product).
 
 Problem statement
-
 Users in active group chats find it hard to catch up after being away. Important details (action items, decisions, dates, links) get buried. Acme needs an automated, accurate summarization feature that:
-
 creates short, faithful summaries of recent conversation,
-
 preserves critical facts (names, dates, action items), and
-
 runs fast enough for an interactive UX.
 
 Business goals:
-
 Reduce information overload.
-
 Improve re-engagement and time-to-value for returning users.
-
 Add AI differentiation to Acme’s product.
 
 PoC scope & outputs
-
 Deliver a complete pipeline that includes:
-
 Data loading & preprocessing (SAMSum + optional internal anonymized chat samples).
-
 Model build & fine-tune (seq2seq Transformer).
-
 Evaluation (automatic metrics + manual spot checks).
-
 Inference code for single-conversation summarization (API-style).
-
 Jupyter/Python notebook with reproducible steps and sample predictions.
-
 Short report with performance, error analysis, and recommended next steps.
 
 What I’ll hand over:
-
 notebook.ipynb (data → training → eval → inference).
-
 Trained model checkpoint (or instructions to reproduce training).
-
 Evaluation table (ROUGE, BERTScore, basic factuality checks).
-
 20 example dialogues: gold vs predicted summaries and error annotations.
-
 Short README / product-friendly demo script.
 
 Dataset & privacy
-
 Primary training dataset: SAMSum (human-written summaries of messenger conversations).
 Additionally: small sample of anonymized internal chat logs (if available) for domain adaptation and entity distribution alignment.
 
 Preprocessing highlights:
-
 Message-level segmentation preserved (speaker tags).
-
 Anonymize PII if using internal data.
-
 Truncate or apply hierarchical encoding for very long chats (keep last N turns + important flagged messages).
-
 Model approach (technical)
 
 Primary model choices (ranked):
-
 Strong baseline (recommended): Fine-tune a modern seq2seq model pre-trained for generation (e.g., facebook/bart-large, t5-base, or pegasus) on SAMSum. These models usually give best fluency and factuality for summarization tasks.
-
 Constrained baseline: EncoderDecoderModel combining bert-base encoder + bert-base decoder (BERT2BERT) — useful to demonstrate feasibility with BERT family, but typically underperforms BART/T5.
-
 Advanced options (for later stages): Hierarchical encoder (utterance-level + conversation-level), pointer-generator or copy mechanism, constrained decoding for entity preservation, finetuning with RL or factuality objectives.
 
 Key modeling decisions:
-
 Use max_input_length=512 with strategies for dialogues >512 (truncate, sliding windows, or utterance aggregation).
-
 Generation settings: beam search (num_beams=4), no_repeat_ngram_size=3, set min_length and length_penalty.
-
 Replace tokenizer pad IDs in labels with -100 during training.
-
 Evaluation plan & success metrics
 
 Automatic metrics:
-
 ROUGE-1, ROUGE-2, ROUGE-L (F1) — standard summarization signal.
-
 BERTScore — semantic similarity.
-
 Precision on extracted facts (entities/dates/actions): measure entity recall/precision against gold summaries (simple NER matching).
-
 Human / qualitative checks:
-
 20-sample human check for: factuality (no invented facts), completeness (key actions present), fluency, and helpfulness (Would this let a user catch up?).
 
 Business KPIs (PoC targets — adjustable):
-
 ROUGE-1 ≥ 45 (example target for reasonable paraphrase quality on SAMSum).
-
 Factuality ≥ 85% on sampled checks (no fabricated dates/names).
-
 Demo: >70% of sampled users (internal QA) rate summaries as “helpful” in quick usability test.
-
 Note: these numeric targets are starting points — real user studies will define product readiness.
-
 Inference & UX considerations
 
-Provide two length modes: brief (1–2 sentences) and detailed (3–5 sentences).
-
-Highlight or surface extracted action items / named entities alongside summary (e.g., bullet list of “To-dos / Dates / Links”).
-
-Allow users to expand the summary to view the related chat segment (traceability).
-
-Latency requirement: aim for sub-second to a few seconds for short chats; asynchronous batch processing for very long chats.
-
-Deployment sketch
-
-Wrap inference in a simple microservice (FastAPI) with endpoints:
-
-/summarize → takes conversation payload, returns summary + entities + confidence.
-
 Model serving:
-
 Small model: CPU compatible; large models served on GPU or with batching on CPU via ONNX/Triton.
-
 Monitor: summary length distribution, failure rate, user feedback button (“was this summary helpful?”) to collect human evals.
-
 Risks & mitigation
-
 Hallucination / invented facts
-
 Mitigate: entity preservation (copy mechanism), constrained decoding, post-generation factuality filters, human oversight for sensitive contexts.
-
 Privacy of user data
-
 Mitigate: strict anonymization, training only on opt-in or synthetic data for PoC, encryption in transit and at rest, no model retention of raw chats in logs.
-
 Long conversations
-
 Mitigate: hierarchical models, selective context selection (recent + high-importance messages), extractive prefiltering of salient turns.
-
 Evaluation gap vs. real users
-
 Mitigate: run quick qualitative user sessions and instrument metrics in product.
 
 Resources & requirements
-
 Data: SAMSum (public) + optional de-identified internal samples.
-
 Compute: GPU for fine-tuning (one GPU suffices for baseline; multi-GPU speeds up).
-
 Libraries: transformers, datasets, evaluate/rouge_score, torch.
 
-Team: 1 data scientist (lead), 1 engineer for deployment/demo, product designer for UX checks (optional).
 
-Project milestones (without time estimates)
-
+Project milestones
 Phase A — Data & baseline: prepare SAMSum, build preprocessing, train initial baseline (BART/T5) and report ROUGE.
-
 Phase B — Improvements: domain adaptation (internal samples), entity preservation tweaks, error analysis.
-
 Phase C — Inference & demo: wrap model in API, create demo UI, collect manual ratings.
-
 Phase D — Report: performance summary, error analysis, recommendations for production.
 
-Example deliverable structure (what I will deliver)
-
+Example deliverable structure 
 notebook.ipynb — complete pipeline with cells: load → preprocess → train → evaluate → inference.
-
 Model checkpoint (or clear instructions to reproduce).
-
 README.md — how to run the notebook, reproduce results, and serve the model.
 
 evaluation_report.pdf — ROUGE/BERTScore tables, sample outputs (20+), error analysis, suggested next steps.
