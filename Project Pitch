@@ -1,5 +1,6 @@
-Project Pitch — Dialogue Summarization Proof-of-Concept (Acme Communications)
-Executive summary
+# Project Pitch — Dialogue Summarization Proof-of-Concept (Acme Communications)
+
+## Executive summary
 
 Group chats on Acme suffer from information overload: users miss important updates and engagement drops. I propose a proof-of-concept (PoC) dialogue summarization pipeline that ingests messenger-style conversations and produces concise, accurate human-readable summaries. The PoC will demonstrate technical feasibility (model, training, evaluation, inference) and business value (reduced cognitive load, improved catch-up experience, demo for Product).
 
